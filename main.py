@@ -19,7 +19,7 @@ DEV_PASSWORD = "admin-password"  # used only if ADMIN_PASSWORD is not set; for l
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """At startup, create the escrow administrator if it doesn't exist yet,
-    so that `uv run fastapi dev app/main.py` works with no extra setup."""
+    so that `uv run fastapi dev main.py` works with no extra setup."""
     if get_user(ADMIN_EMAIL) is None:
         password = os.environ.get("ADMIN_PASSWORD", DEV_PASSWORD)
         create_user(ADMIN_EMAIL, password, is_admin=True)
