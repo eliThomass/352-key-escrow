@@ -16,5 +16,5 @@ Private keys are stored with envelope encryption:
 
 ```sh
 uv sync
-uv run fastapi dev app/main.py
+uv run fastapi dev main.py
 ```
