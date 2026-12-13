@@ -10,7 +10,8 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, EmailStr, Field
 
 from .crypto import derive_key
-from .users import create_user, get_user, unlock_as_escrow, unlock_own_private_key
+from .users import (change_password, create_user, get_audit_log, get_user, log_retrieval,
+                    unlock_as_escrow, unlock_own_private_key)
 
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@example.com")
 DEV_PASSWORD = "admin-password"  # used only if ADMIN_PASSWORD is not set; for local demos
@@ -85,4 +86,28 @@ def get_private_key(email: str, me=Depends(current_user), creds: HTTPBasicCreden
             pem = unlock_as_escrow(me, creds.password, target)
     except InvalidTag:  
         raise HTTPException(500, "Stored key failed its integrity check")
+    log_retrieval(me["email"], email)
     return {"email": email, "private_key": pem.decode()}
+
+class ChangePasswordRequest(BaseModel):
+    new_password: str = Field(min_length=8, max_length=128)
+
+@app.put("/users/me/password")
+def update_password(body: ChangePasswordRequest, me=Depends(current_user),
+                    creds: HTTPBasicCredentials = Depends(basic_auth)):
+    """Change your password (send the current one via Basic auth). Only the
+    password-wrapped DEK is redone; the key pair and escrow copy are unchanged."""
+    change_password(me, creds.password, body.new_password)
+    return {"email": me["email"], "message": "Password changed. Private key re-wrapped."}
+
+@app.get("/users/me/audit")
+def my_audit_log(me=Depends(current_user)):
+    """See every time your private key was retrieved, including by the escrow admin."""
+    return get_audit_log(me["email"])
+
+@app.get("/audit")
+def full_audit_log(me=Depends(current_user)):
+    """Admin only: the full audit log of private key retrievals."""
+    if not me["is_admin"]:
+        raise HTTPException(403, "Admin only")
+    return get_audit_log()

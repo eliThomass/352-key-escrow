@@ -8,3 +8,11 @@ dependencies = [
     "cryptography>=51.0.1",
     "fastapi[standard]>=0.115",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -24,3 +24,13 @@ CREATE TABLE IF NOT EXISTS users (
 
     created_at          TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Every private key retrieval is recorded here. Escrow is only acceptable if
+-- the escrow agent is accountable: users can see when their key was recovered.
+CREATE TABLE IF NOT EXISTS audit_log (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor_email   TEXT NOT NULL,   -- who retrieved the key
+    target_email  TEXT NOT NULL,   -- whose key it was
+    action        TEXT NOT NULL,   -- 'self_retrieval' or 'escrow_recovery'
+    created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

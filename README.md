@@ -24,3 +24,31 @@ To see what the server stores (each user's public key, and the private key only 
 ```sh
 uv run python show_storage.py
 ```
+
+## Endpoints
+
+All endpoints except `/` and `/register` use HTTP Basic auth (email + password).
+The interactive docs at `http://127.0.0.1:8000/docs` let you try each one.
+
+| Method | Path | Who | What it does |
+|---|---|---|---|
+| POST | `/register` | anyone | Create an account; the server generates and escrows a key pair |
+| GET | `/users/{email}/public-key` | any user | Look up someone's public key |
+| GET | `/users/{email}/private-key` | owner or admin | Unlock a private key (admin uses the escrow copy) |
+| PUT | `/users/me/password` | any user | Change your password; only the password-wrapped DEK is redone |
+| GET | `/users/me/audit` | any user | See every time your private key was retrieved |
+| GET | `/audit` | admin | Full audit log of key retrievals |
+
+## Audit log
+
+Every private key retrieval is written to the `audit_log` table as either a
+`self_retrieval` or an `escrow_recovery`. Users can check
+whether the escrow admin has recovered their key.
+
+## Tests
+
+```sh
+uv run pytest
+```
+
+Each test runs against its own temporary database, so `escrow.db` is never touched.
