@@ -5,12 +5,13 @@
 
 #    uv run python show_storage.py [path/to/escrow.db]
 
+import os
 import sqlite3
 import sys
 
 ENCRYPTED = ("private_key_enc", "dek_wrapped_user", "dek_wrapped_escrow")
 
-db_path = sys.argv[1] if len(sys.argv) > 1 else "escrow.db"
+db_path = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ESCROW_DB", "escrow.db")
 conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)  # read-only; errors if missing
 conn.row_factory = sqlite3.Row
 
