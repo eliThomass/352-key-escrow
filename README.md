@@ -18,3 +18,9 @@ Private keys are stored with envelope encryption:
 uv sync
 uv run fastapi dev main.py
 ```
+
+To see what the server stores (each user's public key, and the private key only as ciphertext):
+
+```sh
+uv run python show_storage.py
+```
