@@ -1,6 +1,7 @@
 from cryptography.hazmat.primitives import serialization
 
 from conftest import ADMIN
+from key_escrow import db
 
 BOB = ("bob@example.com", "bob-password")
 
@@ -28,6 +29,23 @@ def test_keys_form_a_pair(client, alice):
     derived = serialization.load_pem_private_key(priv.encode(), None).public_key()
     assert derived.public_bytes(serialization.Encoding.PEM,
                                 serialization.PublicFormat.SubjectPublicKeyInfo).decode() == pub
+
+
+def test_user_can_look_up_another_users_public_key(client, alice):
+    register(client, BOB)
+    r = client.get(f"/users/{BOB[0]}/public-key", auth=alice)
+    assert r.status_code == 200
+    assert r.json()["public_key"].startswith("-----BEGIN PUBLIC KEY-----")
+
+
+def test_private_keys_encrypted_at_rest(client, alice):
+    """Neither the private key nor the password appears anywhere in the database file."""
+    priv = private_key(client, alice[0], alice).json()["private_key"]
+    raw = db.DB_PATH.read_bytes()
+    assert b"BEGIN PUBLIC KEY" in raw  # sanity check: this is the database Alice is in
+    assert b"PRIVATE KEY" not in raw
+    assert priv.encode() not in raw
+    assert alice[1].encode() not in raw
 
 
 def test_user_cannot_read_someone_elses_key(client, alice):
