@@ -5,10 +5,10 @@ Built with FastAPI and the cryptography library from Python.
 
 ## Team
 
-- Eli Thomas: FastAPI scaffold, database schema and connection, project layout cleanup, `show_storage.py`, and tests for public key lookup and encryption at rest.
+- Eli Thomas: FastAPI scaffold, database schema & connection, project layout cleanup, `show_storage.py`, and tests for public key lookup and encryption at rest.
 - Kyle Tran: user registration, key generation and envelope encryption, login, and the public and private key endpoints.
-- Manraj Chahal: audit log, password change, and the initial test suite.
-- Steven Price: the presentation.
+- Manraj Chahal: audit log, password change, and the initial test.
+- Steven Price: all presentation slides.
 
 ## Encryption
 
