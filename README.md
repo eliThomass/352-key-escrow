@@ -3,6 +3,13 @@ A key escrow project built for CPSC 352 - Cryptography.
 
 Built with FastAPI and the cryptography library from Python.
 
+## Team
+
+- Eli Thomas: FastAPI scaffold, database schema & connection, project layout cleanup, `show_storage.py`, and tests for public key lookup and encryption at rest.
+- Kyle Tran: user registration, key generation and envelope encryption, login, and the public and private key endpoints.
+- Manraj Chahal: audit log, password change, and the initial test.
+- Steven Price: all presentation slides.
+
 ## Encryption
 
 Private keys are stored with envelope encryption:
@@ -18,6 +25,8 @@ Private keys are stored with envelope encryption:
 uv sync
 uv run fastapi dev main.py
 ```
+
+An admin account (`admin@example.com`) is created on first start, with the password from `ADMIN_PASSWORD` (default `admin-password`).
 
 To see what the server stores (each user's public key, and the private key only as ciphertext):
 
